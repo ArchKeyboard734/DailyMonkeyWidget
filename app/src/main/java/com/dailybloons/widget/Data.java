@@ -23,12 +23,47 @@ final class Data {
   }catch(Exception e){return null;}
  }
  static String text(JSONObject u,String key){return u.optString(key,"");}
- static String price(JSONObject u){String cost=text(u,"cost");return cost.isEmpty()?"Price unavailable":"$"+cost;}
+    static String price(JSONObject upgrade) {
+        String cost = Data.text(upgrade, "cost").replace(",", "");
+        if (cost.isEmpty()) return "Price unavailable";
+        if (!cost.matches("[0-9]+")) return "$" + cost;
+        return String.format(Locale.US, "$%,d", Long.parseLong(cost));
+    }
+
+    static String baseStats(JSONObject upgrade) {
+        JSONObject base = upgrade.optJSONObject("base");
+        if (base == null) return "";
+
+        List<String> facts = new ArrayList<>();
+        if ("N/A".equals(base.optString("damage"))) {
+            JSONArray special = base.optJSONArray("special");
+            if (special != null) {
+                for (int i = 0; i < special.length(); i++) {
+                    JSONObject fact = special.optJSONObject(i);
+                    if (fact == null) continue;
+                    String value = fact.optString("value");
+                    switch (fact.optString("name")) {
+                        case "Banana Count": facts.add(value + " bunches"); break;
+                        case "Banana Income": facts.add("$" + value.replace("$", "") + " each"); break;
+                        case "Banana Lifetime": facts.add(value.replace(" seconds", "s") + " to collect"); break;
+                        default: facts.add(fact.optString("name") + " " + value);
+                    }
+                }
+            }
+        } else {
+            facts.add(base.optString("damage") + " damage");
+            facts.add(base.optString("pierce") + " pierce");
+            facts.add(base.optString("attackSpeed") + "s/attack");
+        }
+        if (!"Banana Farm".equals(upgrade.optString("tower"))) {
+            facts.add(base.optString("range") + " range");
+        }
+        return String.join("  ·  ", facts);
+    }
+
+
  static String rating(JSONObject u){int rate=u.optInt("rate");return rate>0?rate+"/7":"Unrated";}
- static String reason(JSONObject u){String why=text(u,"why");return why.isEmpty()?text(u,"desc"):why;}
+ static String reason(JSONObject u){String why=u.optString("tip", text(u,"why"));return why.isEmpty()?text(u,"desc"):why;}
  static Bitmap image(Context c,JSONObject u,int max){String file=text(u,"image");if(file.isEmpty())return null;try(InputStream in=c.getAssets().open(file)){BitmapFactory.Options opts=new BitmapFactory.Options();opts.inSampleSize=1; Bitmap original=BitmapFactory.decodeStream(in,null,opts);if(original==null)return null;float ratio=Math.min(1f,(float)max/Math.max(original.getWidth(),original.getHeight()));return Bitmap.createScaledBitmap(original,Math.max(1,(int)(original.getWidth()*ratio)),Math.max(1,(int)(original.getHeight()*ratio)),true);}catch(IOException e){return null;}}
  static List<JSONObject> alternatives(Context c,JSONObject selected){List<JSONObject> out=new ArrayList<>();for(JSONObject u:all(c))if(text(u,"tower").equals(text(selected,"tower"))&&u.optInt("tier")==selected.optInt("tier")&&!text(u,"path").equals(text(selected,"path")))out.add(u);out.sort((a,b)->Integer.compare(b.optInt("rate"),a.optInt("rate")));return out;}
 }
-
-
-

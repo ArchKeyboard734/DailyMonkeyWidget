@@ -1,15 +1,159 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/card" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="10dp" android:background="@drawable/card">
-    <ImageView android:id="@+id/path" android:layout_width="match_parent" android:layout_height="24dp" android:scaleType="fitStart"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
-        <ImageView android:id="@+id/art" android:layout_width="64dp" android:layout_height="64dp" android:scaleType="fitCenter" android:contentDescription="Upgrade artwork"/>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:paddingStart="6dp" android:orientation="vertical">
-            <TextView android:id="@+id/tower" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#A6D9E7" android:maxLines="1" android:ellipsize="end"/>
-            <ImageView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true" android:maxHeight="56dp" android:scaleType="fitStart"/>
+    android:id="@+id/card"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:layoutDirection="ltr"
+    android:padding="10dp"
+    android:background="@drawable/card">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:id="@+id/path"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:scaleType="centerInside" />
+
+        <TextView
+            android:id="@+id/placement"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textSize="11sp"
+            android:textColor="#B8C6D4" />
+
+        <ImageView
+            android:id="@+id/rating"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:scaleType="centerInside" />
+
+        <ImageView
+            android:id="@+id/price"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:scaleType="centerInside" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:baselineAligned="false">
+
+        <ImageView
+            android:id="@+id/art"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:id="@+id/identity"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tower"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="11sp"
+                android:textColor="#91DAED" />
+
+            <ImageView
+                android:id="@+id/name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scaleType="fitStart" />
+
+            <TextView
+                android:id="@+id/inline_effect"
+                android:breakStrategy="balanced"
+                android:hyphenationFrequency="none"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:ellipsize="end"
+                android:textSize="12sp"
+                android:textColor="#E4E9EF" />
         </LinearLayout>
     </LinearLayout>
-    <ImageView android:id="@+id/rating" android:layout_width="match_parent" android:layout_height="18dp" android:scaleType="fitStart"/>
-    <TextView android:id="@+id/why" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="#CED0D3" android:maxLines="3" android:ellipsize="end"/>
-</LinearLayout>
 
+    <TextView
+        android:id="@+id/full_effect"
+        android:breakStrategy="balanced"
+        android:hyphenationFrequency="none"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:ellipsize="end"
+        android:textSize="12sp"
+        android:textColor="#E4E9EF" />
+
+    <TextView
+        android:id="@+id/extra_stats"
+        android:breakStrategy="balanced"
+        android:hyphenationFrequency="none"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:maxLines="3"
+        android:ellipsize="end"
+        android:textSize="11sp"
+        android:textColor="#FFE1A8" />
+
+    <LinearLayout
+        android:id="@+id/comparisons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#3B414A" />
+
+        <TextView
+            android:id="@+id/alternatives_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="OTHER PATHS"
+            android:textColor="#91DAED"
+            android:letterSpacing="0.08"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:includeFontPadding="false" />
+
+        <LinearLayout
+            android:id="@+id/rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/base_stats"
+        android:breakStrategy="balanced"
+        android:hyphenationFrequency="none"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:ellipsize="end"
+        android:textSize="10sp"
+        android:textColor="#A6D9E7" />
+</LinearLayout>
