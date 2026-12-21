@@ -73,7 +73,7 @@ public class DailyWidget extends AppWidgetProvider {
         setLettering(context, views, R.id.path, Data.text(upgrade, "path"), 19, 0xffffce6b, room, 1);
         setLettering(context, views, R.id.name, Data.text(upgrade, "name"), wide && width < 240 ? 13 : 15,
                 Color.WHITE, Math.max(28, leftWidth - (image == null ? 6 : artWidth)), 3);
-        setLettering(context, views, R.id.rating, Data.rating(upgrade) + "  •  " + Data.price(upgrade) + " Medium", 10, 0xffffce6b, leftWidth, 1);
+        setLettering(context, views, R.id.rating, Data.rating(upgrade) + "  •  " + Data.price(upgrade), 12, 0xffffce6b, leftWidth, 1);
 
         if (wide) {
             int rightWidth = room - leftColumn - 6;
@@ -139,6 +139,7 @@ public class DailyWidget extends AppWidgetProvider {
         }
     }
 }
+
 
 
 
