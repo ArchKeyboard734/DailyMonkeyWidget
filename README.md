@@ -15,3 +15,5 @@ The local date selects a shuffled upgrade from the offline catalog. The launcher
 Run `powershell -ExecutionPolicy Bypass -File build.ps1` with the project-local JDK 17 and Android command-line SDK/build tools (API 35). The script compiles Java and resources, packages and signs the APK with a local development signing key.
 
 Display headings use Luckiest Guy, distributed under the license in licenses/LuckiestGuy.txt.
+
+The 1.3 widget adapts to launcher-reported dimensions. Wide sizes show mechanics and footprint, and taller sizes also show alternative paths, base stats and upgrade mechanics as space permits.
