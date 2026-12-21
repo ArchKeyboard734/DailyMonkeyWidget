@@ -63,29 +63,28 @@ public class DailyWidget extends AppWidgetProvider {
         boolean tall = wide && height >= 190;
         int leftColumn = Math.round(room * 1.25f / 2.25f);
         int leftWidth = wide ? leftColumn - 8 : room;
-        int artWidth = wide ? 40 : 60;
+        int artWidth = wide ? 52 : 70;
         RemoteViews views = new RemoteViews(context.getPackageName(), wide ? R.layout.widget_wide : R.layout.widget);
         views.setTextViewText(R.id.tower, Data.text(upgrade, "tower"));
         views.setTextViewText(R.id.why, Data.reason(upgrade));
         Bitmap image = Data.image(context, upgrade, 180);
         views.setViewVisibility(R.id.art, image == null ? View.GONE : View.VISIBLE);
         if (image != null) views.setImageViewBitmap(R.id.art, image);
-        setLettering(context, views, R.id.heading, "DAILY BLOONS", 9, 0xffb6bac1, room - 44, 1);
-        setLettering(context, views, R.id.path, Data.text(upgrade, "path"), 11, Color.WHITE, 36, 1);
+        setLettering(context, views, R.id.path, Data.text(upgrade, "path"), 19, 0xffffce6b, room, 1);
         setLettering(context, views, R.id.name, Data.text(upgrade, "name"), wide && width < 240 ? 13 : 15,
                 Color.WHITE, Math.max(28, leftWidth - (image == null ? 6 : artWidth)), 3);
-        setLettering(context, views, R.id.rating, Data.rating(upgrade) + "  •  " + Data.price(upgrade), 12, Color.WHITE, leftWidth, 1);
+        setLettering(context, views, R.id.rating, Data.rating(upgrade) + "  •  " + Data.price(upgrade) + " Medium", 10, 0xffffce6b, leftWidth, 1);
 
         if (wide) {
             int rightWidth = room - leftColumn - 6;
             views.setTextViewText(R.id.placement, Data.text(upgrade, "placement") + " · Footprint " + upgrade.optString("footprint", "unknown"));
-            setLettering(context, views, R.id.mechanics_label, "HOW IT WORKS", 10, Color.WHITE, rightWidth, 1);
+            setLettering(context, views, R.id.mechanics_label, "HOW IT WORKS", 10, 0xff8ad9e8, rightWidth, 1);
             views.setTextViewText(R.id.mechanics, Data.text(upgrade, "desc"));
             views.setViewVisibility(R.id.quick_alternative, tall || alternatives.isEmpty() || height < 110 ? View.GONE : View.VISIBLE);
             if (!alternatives.isEmpty()) views.setTextViewText(R.id.quick_alternative, "Alt: " + alternativeSummary(alternatives.get(0), false));
             views.setViewVisibility(R.id.expanded_facts, tall ? View.VISIBLE : View.GONE);
             if (tall) {
-                setLettering(context, views, R.id.alternatives_label, "ALTERNATIVE PATHS", 11, Color.WHITE, room, 1);
+                setLettering(context, views, R.id.alternatives_label, "ALTERNATIVE PATHS", 11, 0xff8ad9e8, room, 1);
                 views.setTextViewText(R.id.alternative_one, alternatives.size() > 0 ? alternativeSummary(alternatives.get(0), height >= 245) : "");
                 views.setTextViewText(R.id.alternative_two, alternatives.size() > 1 ? alternativeSummary(alternatives.get(1), height >= 245) : "");
                 JSONObject base = upgrade.optJSONObject("base");
@@ -140,6 +139,7 @@ public class DailyWidget extends AppWidgetProvider {
         }
     }
 }
+
 
 
 
