@@ -91,7 +91,8 @@ public class DailyWidget extends AppWidgetProvider {
                 views.setViewVisibility(R.id.base_stats, base != null && height >= 215 ? View.VISIBLE : View.GONE);
                 if (base != null) views.setTextViewText(R.id.base_stats, "Base stats: " + base.optString("damage", "—") + " damage · "
                         + base.optString("pierce", "—") + " pierce · " + base.optString("attackSpeed", "—") + "s · " + base.optString("range", "—") + " range");
-                String stats = Data.text(upgrade, "stats");
+                JSONObject pairing = Data.pairing(context, upgrade);
+                String stats = pairing != null ? "Pairing: " + pairing.optString("advice") : Data.text(upgrade, "stats");
                 views.setViewVisibility(R.id.extra_stats, height >= 270 && !stats.isEmpty() ? View.VISIBLE : View.GONE);
                 views.setTextViewText(R.id.extra_stats, stats);
             }
@@ -139,6 +140,7 @@ public class DailyWidget extends AppWidgetProvider {
         }
     }
 }
+
 
 
 
