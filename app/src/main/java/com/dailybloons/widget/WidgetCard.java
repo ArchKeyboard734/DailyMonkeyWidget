@@ -8,15 +8,16 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.text.Layout;
+import android.text.SpannableStringBuilder;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.util.ArrayList;
 import java.util.List;
 
 final class WidgetCard {
@@ -33,6 +34,7 @@ final class WidgetCard {
     private final int room;
     private final int padding;
     private String compactPlacement;
+    private boolean featuredStatsVisible;
 
     WidgetCard(Context context, int widthDp, int heightDp) {
         this.context = context;
@@ -134,7 +136,7 @@ final class WidgetCard {
         return Math.max(pathImage.getHeight(), (int) Math.ceil(metaSize * 1.25f));
     }
 
-    private StaticLayout measure(String text, int pixels, int available) {
+    private StaticLayout measure(CharSequence text, int pixels, int available) {
         body.setTextSize(pixels);
         return StaticLayout.Builder.obtain(text, 0, text.length(), body, Math.max(1, available - dp(2)))
                 .setIncludePad(false)
@@ -224,7 +226,7 @@ final class WidgetCard {
     }
 
     // Reserve room only for complete tips and stat lines. Keep spare space for the portrait.
-    private int facts(JSONObject upgrade, int space) {
+    private int facts(JSONObject upgrade, int space, boolean primaryStat) {
         String tip = Data.text(upgrade, "tip");
         int gap = dp(6);
         StaticLayout tipLayout = measure(tip, textSize(11), room);
@@ -236,19 +238,51 @@ final class WidgetCard {
             views.setTextViewText(R.id.extra_stats, tip);
             space -= gap + tipLayout.getHeight() + dp(2);
         }
-        String base = width < 180 ? compactPlacement : Data.baseStats(upgrade);
-        if (base == null) base = "";
-        if (width >= 180 && !base.isEmpty()) base = "Base  ·  " + base;
-        StaticLayout baseLayout = measure(base, textSize(10), room);
-        boolean showBase = !base.isEmpty() && baseLayout.getLineCount() <= 2
-                && space >= gap + baseLayout.getHeight() + dp(2);
-        views.setViewVisibility(R.id.base_stats, showBase ? View.VISIBLE : View.GONE);
-        if (showBase) {
-            views.setViewPadding(R.id.base_stats, 0, gap, 0, 0);
-            views.setTextViewText(R.id.base_stats, base);
-            space -= gap + baseLayout.getHeight() + dp(2);
+        CharSequence extra = compactPlacement;
+        boolean includesStats = false;
+        if (width >= 180) {
+            JSONArray changes = upgrade.optJSONArray("changes");
+            SpannableStringBuilder stats = new SpannableStringBuilder();
+            boolean paired = !upgrade.optString("feature").isEmpty();
+            if (changes != null && (primaryStat || paired)) {
+                for (int i = primaryStat ? 1 : 0; i < changes.length(); i++) {
+                    JSONObject change = changes.optJSONObject(i);
+                    // The feature line already names the new ability. Give extra space to numbers.
+                    if (paired && i > 0 && !change.optString("to").matches(".*[0-9].*")) continue;
+                    CharSequence next = Changes.summary(change);
+                    if (Layout.getDesiredWidth(next, statPaint()) > room - dp(4)) continue;
+                    if (stats.length() > 0) {
+                        if (Layout.getDesiredWidth(stats, statPaint()) + Layout.getDesiredWidth(next, statPaint())
+                                + dp(18) > room) break;
+                        stats.append("   ·   ");
+                    }
+                    stats.append(next);
+                }
+            }
+            includesStats = stats.length() > 0;
+            if (!includesStats) {
+                stats.append("Total from base  ");
+                Changes.append(stats, Data.totalPrice(context, upgrade), MINT, true);
+            }
+            extra = stats;
+        }
+        if (extra == null) extra = "";
+        StaticLayout extras = measure(extra, textSize(11), room);
+        boolean showExtra = extra.length() > 0 && extras.getLineCount() == 1
+                && space >= gap + extras.getHeight() + dp(2);
+        views.setViewVisibility(R.id.additional_fact, showExtra ? View.VISIBLE : View.GONE);
+        featuredStatsVisible = showExtra && includesStats;
+        if (showExtra) {
+            views.setViewPadding(R.id.additional_fact, 0, 0, 0, gap);
+            views.setTextViewText(R.id.additional_fact, extra);
+            space -= gap + extras.getHeight() + dp(2);
         }
         return space;
+    }
+
+    private TextPaint statPaint() {
+        body.setTextSize(textSize(11));
+        return body;
     }
 
     RemoteViews bind(JSONObject upgrade, List<JSONObject> alternatives) {
@@ -257,7 +291,13 @@ final class WidgetCard {
         int target = Math.min(area, dp(36) + textSize(inline ? 31 : 33));
         int extra = area - target;
         extra -= comparisons(alternatives, extra);
-        int main = target + facts(upgrade, extra);
+        JSONArray changes = upgrade.optJSONArray("changes");
+        JSONObject first = changes == null ? null : changes.optJSONObject(0);
+        // Keep the compact explanation for abilities and other effects without a previous value.
+        String feature = upgrade.optString("feature");
+        boolean primaryStat = feature.isEmpty() && first != null && first.has("from") && width >= 180
+                && Layout.getDesiredWidth(Changes.summary(first), statPaint()) <= room - dp(3);
+        int main = target + facts(upgrade, extra, primaryStat);
         int gap = dp(width < 180 ? 5 : 8);
         int iconSize = Math.min(dp(94), Math.round(room * (inline ? 0.30f : 0.38f)));
         iconSize = Math.min(iconSize, main - dp(6));
@@ -281,18 +321,34 @@ final class WidgetCard {
         int effect = inline ? R.id.inline_effect : R.id.full_effect;
         views.setViewVisibility(R.id.inline_effect, inline ? View.VISIBLE : View.GONE);
         views.setViewVisibility(R.id.full_effect, inline ? View.GONE : View.VISIBLE);
-        String benefit = Data.text(upgrade, "brief");
+        CharSequence benefit = primaryStat ? Changes.summary(first) : Data.text(upgrade, "brief");
         int effectWidth = inline ? titleWidth : room;
         int available = main - (int) Math.ceil(towerSize * 1.25f) - dp(10);
         int effectSize = textSize(width < 220 ? 11 : 12);
-        StaticLayout lines = measure(benefit, effectSize, effectWidth);
         int reserve = dp(width < 140 ? 23 : 27);
+        boolean combined = false;
+        if (!feature.isEmpty() && first != null && width >= 180) {
+            if (featuredStatsVisible) {
+                benefit = feature;
+            } else {
+                // On short cards the effect must remain clear even when secondary rows do not fit.
+                CharSequence pair = new SpannableStringBuilder(feature).append("\n").append(Changes.summary(first));
+                StaticLayout candidate = measure(pair, effectSize, effectWidth);
+                if (candidate.getLineCount() == 2 && candidate.getHeight() + reserve <= available) {
+                    benefit = pair;
+                    combined = true;
+                }
+            }
+        }
+        StaticLayout lines = measure(benefit, effectSize, effectWidth);
         while (lines.getHeight() + reserve > available && effectSize > dp(9.5f)) {
             lines = measure(benefit, --effectSize, effectWidth);
         }
         views.setTextViewTextSize(effect, TypedValue.COMPLEX_UNIT_PX, effectSize);
         views.setInt(effect, "setMaxLines", lines.getLineCount());
         views.setTextViewText(effect, benefit);
+        views.setContentDescription(effect, combined ? feature + " " + Changes.spoken(first)
+                : primaryStat ? Changes.spoken(first) : benefit.toString());
         if (!inline) views.setViewPadding(effect, 0, 0, 0, dp(4));
 
         int titleSize = width < 160 ? 14 : inline ? 19 : 17;

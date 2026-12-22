@@ -1,69 +1,169 @@
 package com.dailybloons.widget;
+
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import org.json.*;
-import java.io.*;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+
 final class Data {
- static List<JSONObject> all(Context c) {
-  try(InputStream in=c.getAssets().open("upgrades.json")) { ByteArrayOutputStream bytes=new ByteArrayOutputStream(); byte[] b=new byte[8192]; int n; while((n=in.read(b))!=-1) bytes.write(b,0,n); JSONArray arr=new JSONArray(bytes.toString("UTF-8")); List<JSONObject> result=new ArrayList<>(); for(int i=0;i<arr.length();i++)result.add(arr.getJSONObject(i)); return result; } catch(Exception e){throw new IllegalStateException("Upgrade catalog unavailable",e);}
- }
- static JSONObject today(Context c){ return forDay(c, LocalDate.now()); }
- static JSONObject forDay(Context c, LocalDate date){ List<JSONObject> list=all(c); long day=date.toEpochDay(); long cycle=Math.floorDiv(day,list.size()); Collections.shuffle(list,new Random(cycle*7919+48271)); return list.get(Math.floorMod(day,list.size())); }
- static JSONObject pairing(Context c, JSONObject upgrade){
-  try(InputStream in=c.getAssets().open("pairings.json")){
-   ByteArrayOutputStream bytes=new ByteArrayOutputStream(); byte[] buffer=new byte[4096]; int count;
-   while((count=in.read(buffer))!=-1) bytes.write(buffer,0,count);
-   String[] path=text(upgrade,"path").split("-"); int mainPath=0;
-   for(int i=1;i<path.length;i++) if(Integer.parseInt(path[i])>Integer.parseInt(path[mainPath])) mainPath=i;
-   String key=text(upgrade,"tower")+"|"+mainPath+"|"+upgrade.optInt("tier");
-   return new JSONObject(bytes.toString("UTF-8")).optJSONObject(key);
-  }catch(Exception e){return null;}
- }
- static String text(JSONObject u,String key){return u.optString(key,"");}
-    static String price(JSONObject upgrade) {
-        String cost = Data.text(upgrade, "cost").replace(",", "");
-        if (cost.isEmpty()) return "Price unavailable";
-        if (!cost.matches("[0-9]+")) return "$" + cost;
-        return String.format(Locale.US, "$%,d", Long.parseLong(cost));
+    private static List<JSONObject> catalog;
+    private static JSONObject pairings;
+
+    private Data() {}
+
+    private static String asset(Context context, String file) throws IOException {
+        try (InputStream in = context.getAssets().open(file)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        }
     }
 
-    static String baseStats(JSONObject upgrade) {
-        JSONObject base = upgrade.optJSONObject("base");
-        if (base == null) return "";
-
-        List<String> facts = new ArrayList<>();
-        if ("N/A".equals(base.optString("damage"))) {
-            JSONArray special = base.optJSONArray("special");
-            if (special != null) {
-                for (int i = 0; i < special.length(); i++) {
-                    JSONObject fact = special.optJSONObject(i);
-                    if (fact == null) continue;
-                    String value = fact.optString("value");
-                    switch (fact.optString("name")) {
-                        case "Banana Count": facts.add(value + " bunches"); break;
-                        case "Banana Income": facts.add("$" + value.replace("$", "") + " each"); break;
-                        case "Banana Lifetime": facts.add(value.replace(" seconds", "s") + " to collect"); break;
-                        default: facts.add(fact.optString("name") + " " + value);
-                    }
-                }
+    // Treat catalog entries as read-only. Browsing and resizing share one decoded catalog.
+    static synchronized List<JSONObject> all(Context context) {
+        if (catalog == null) {
+            try {
+                JSONArray entries = new JSONArray(asset(context, "upgrades.json"));
+                List<JSONObject> items = new ArrayList<>(entries.length());
+                for (int i = 0; i < entries.length(); i++) items.add(entries.getJSONObject(i));
+                catalog = Collections.unmodifiableList(items);
+            } catch (IOException | JSONException e) {
+                throw new IllegalStateException("Upgrade catalog unavailable", e);
             }
-        } else {
-            facts.add(base.optString("damage") + " damage");
-            facts.add(base.optString("pierce") + " pierce");
-            facts.add(base.optString("attackSpeed") + "s/attack");
         }
-        if (!"Banana Farm".equals(upgrade.optString("tower"))) {
-            facts.add(base.optString("range") + " range");
-        }
-        return String.join("  ·  ", facts);
+        return catalog;
     }
 
+    static JSONObject today(Context context) {
+        return forDay(context, LocalDate.now());
+    }
 
- static String rating(JSONObject u){int rate=u.optInt("rate");return rate>0?rate+"/7":"Unrated";}
- static String reason(JSONObject u){String why=u.optString("tip", text(u,"why"));return why.isEmpty()?text(u,"desc"):why;}
- static Bitmap image(Context c,JSONObject u,int max){String file=text(u,"image");if(file.isEmpty())return null;try(InputStream in=c.getAssets().open(file)){BitmapFactory.Options opts=new BitmapFactory.Options();opts.inSampleSize=1; Bitmap original=BitmapFactory.decodeStream(in,null,opts);if(original==null)return null;float ratio=Math.min(1f,(float)max/Math.max(original.getWidth(),original.getHeight()));return Bitmap.createScaledBitmap(original,Math.max(1,(int)(original.getWidth()*ratio)),Math.max(1,(int)(original.getHeight()*ratio)),true);}catch(IOException e){return null;}}
- static List<JSONObject> alternatives(Context c,JSONObject selected){List<JSONObject> out=new ArrayList<>();for(JSONObject u:all(c))if(text(u,"tower").equals(text(selected,"tower"))&&u.optInt("tier")==selected.optInt("tier")&&!text(u,"path").equals(text(selected,"path")))out.add(u);out.sort((a,b)->Integer.compare(b.optInt("rate"),a.optInt("rate")));return out;}
+    static JSONObject forDay(Context context, LocalDate date) {
+        List<JSONObject> items = new ArrayList<>(all(context));
+        long day = date.toEpochDay();
+        long cycle = Math.floorDiv(day, (long) items.size());
+        Collections.shuffle(items, new Random(cycle * 7919 + 48271));
+        return items.get((int) Math.floorMod(day, (long) items.size()));
+    }
+
+    static int pathIndex(JSONObject upgrade) {
+        String path = text(upgrade, "path");
+        if (path.charAt(0) != '0') return 0;
+        return path.charAt(2) != '0' ? 1 : 2;
+    }
+
+    static String previousPath(JSONObject upgrade) {
+        int position = pathIndex(upgrade) * 2;
+        char[] path = text(upgrade, "path").toCharArray();
+        path[position]--;
+        return new String(path);
+    }
+
+    static synchronized JSONObject pairing(Context context, JSONObject upgrade) {
+        if (pairings == null) {
+            try {
+                pairings = new JSONObject(asset(context, "pairings.json"));
+            } catch (IOException | JSONException e) {
+                pairings = new JSONObject();
+            }
+        }
+        String key = text(upgrade, "tower") + "|" + pathIndex(upgrade) + "|" + upgrade.optInt("tier");
+        return pairings.optJSONObject(key);
+    }
+
+    static String text(JSONObject upgrade, String key) {
+        return upgrade.optString(key, "");
+    }
+
+    static String money(int amount) {
+        return String.format(Locale.US, "$%,d", amount);
+    }
+
+    static int cost(JSONObject upgrade) {
+        return Integer.parseInt(text(upgrade, "cost").replace(",", ""));
+    }
+
+    static boolean perFarm(JSONObject upgrade) {
+        return "Monkeyopolis".equals(text(upgrade, "name"));
+    }
+
+    static String price(JSONObject upgrade) {
+        return money(cost(upgrade)) + (perFarm(upgrade) ? "+" : "");
+    }
+
+    static String rating(JSONObject upgrade) {
+        int rate = upgrade.optInt("rate");
+        return rate > 0 ? rate + "/7" : "Unrated";
+    }
+
+    static List<JSONObject> pathSteps(Context context, JSONObject upgrade) {
+        List<JSONObject> steps = new ArrayList<>(5);
+        for (JSONObject other : all(context)) {
+            if (text(other, "tower").equals(text(upgrade, "tower"))
+                    && pathIndex(other) == pathIndex(upgrade)
+                    && other.optInt("tier") <= upgrade.optInt("tier")) {
+                steps.add(other);
+            }
+        }
+        steps.sort(Comparator.comparingInt(item -> item.optInt("tier")));
+        return steps;
+    }
+
+    static int total(Context context, JSONObject upgrade) {
+        int sum = upgrade.optInt("baseCost");
+        for (JSONObject step : pathSteps(context, upgrade)) sum += cost(step);
+        return sum;
+    }
+
+    static boolean extraCosts(JSONObject upgrade) {
+        String tower = text(upgrade, "tower");
+        return perFarm(upgrade) || ("Beast Handler".equals(tower) && upgrade.optInt("tier") == 5)
+                || ("Super Monkey".equals(tower) && pathIndex(upgrade) == 0 && upgrade.optInt("tier") >= 4);
+    }
+
+    static String totalPrice(Context context, JSONObject upgrade) {
+        return money(total(context, upgrade)) + (extraCosts(upgrade) ? "+" : "");
+    }
+
+    static Bitmap image(Context context, JSONObject upgrade, int max) {
+        String file = text(upgrade, "image");
+        if (file.isEmpty()) return null;
+        try (InputStream in = context.getAssets().open(file)) {
+            Bitmap original = BitmapFactory.decodeStream(in);
+            if (original == null) return null;
+            float ratio = Math.min(1f, (float) max / Math.max(original.getWidth(), original.getHeight()));
+            return Bitmap.createScaledBitmap(original, Math.max(1, (int) (original.getWidth() * ratio)),
+                    Math.max(1, (int) (original.getHeight() * ratio)), true);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    static List<JSONObject> alternatives(Context context, JSONObject selected) {
+        List<JSONObject> others = new ArrayList<>(2);
+        for (JSONObject other : all(context)) {
+            if (text(other, "tower").equals(text(selected, "tower"))
+                    && other.optInt("tier") == selected.optInt("tier")
+                    && !text(other, "path").equals(text(selected, "path"))) others.add(other);
+        }
+        others.sort((a, b) -> Integer.compare(b.optInt("rate"), a.optInt("rate")));
+        return others;
+    }
 }

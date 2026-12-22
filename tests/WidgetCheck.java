@@ -8,6 +8,8 @@ import android.graphics.Canvas;
 import android.os.Looper;
 import android.os.Parcel;
 import android.text.Layout;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -47,7 +49,7 @@ public class WidgetCheck {
         {110,110}, {173,159}, {263,111}, {277,264}, {186,147}, {247,168}
     };
     private static final List<Integer> SAMPLES = Arrays.asList(
-        384, 6, 388, 303, 247, 294, 4, 101, 128, 244, 286, 187, 172, 8, 147, 129, 53
+        384, 6, 388, 303, 247, 294, 4, 101, 128, 244, 286, 187, 172, 8, 147, 129, 53, 256, 92
     );
 
     private static void layout(View view, int[] size) {
@@ -133,6 +135,31 @@ public class WidgetCheck {
 
     @Test public void standardText() throws Exception { checkSizes(1f, STANDARD); }
     @Test public void largerText() throws Exception { checkSizes(1.2f, ENLARGED); }
+
+    @Test public void widgetKeepsStatColorAfterParcel() throws Exception {
+        RuntimeEnvironment.setFontScale(1f);
+        Application app = RuntimeEnvironment.getApplication();
+        JSONObject item = Data.all(app).get(256);
+        RemoteViews card = new WidgetCard(app, 288, 136).bind(item, Data.alternatives(app, item));
+        Parcel parcel = Parcel.obtain();
+        try {
+            card.writeToParcel(parcel, 0);
+            parcel.setDataPosition(0);
+            View received = RemoteViews.CREATOR.createFromParcel(parcel).apply(app, new FrameLayout(app));
+            TextView effect = received.findViewById(R.id.inline_effect);
+            assertEquals(View.VISIBLE, effect.getVisibility());
+            assertEquals("Damage  2\u00a0→\u00a03", effect.getText().toString());
+            assertTrue(effect.getText() instanceof Spanned);
+            Spanned span = (Spanned) effect.getText();
+            int last = span.length() - 1;
+            ForegroundColorSpan[] colors = span.getSpans(last, last + 1, ForegroundColorSpan.class);
+            assertEquals(1, colors.length);
+            assertEquals(Changes.GAIN, colors[0].getForegroundColor());
+            assertTrue(effect.getContentDescription().toString().contains("from 2 to 3, improvement"));
+        } finally {
+            parcel.recycle();
+        }
+    }
 
     @Test public void resizeAndOpen() throws Exception {
         RuntimeEnvironment.setFontScale(1f);

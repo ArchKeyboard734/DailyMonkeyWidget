@@ -106,6 +106,17 @@
         android:textColor="#E4E9EF" />
 
     <TextView
+        android:id="@+id/additional_fact"
+        android:breakStrategy="balanced"
+        android:hyphenationFrequency="none"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:ellipsize="end"
+        android:textSize="11sp"
+        android:textColor="#BBD0E2" />
+
+    <TextView
         android:id="@+id/extra_stats"
         android:breakStrategy="balanced"
         android:hyphenationFrequency="none"
@@ -145,15 +156,4 @@
             android:layout_height="wrap_content"
             android:orientation="vertical" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/base_stats"
-        android:breakStrategy="balanced"
-        android:hyphenationFrequency="none"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:includeFontPadding="false"
-        android:ellipsize="end"
-        android:textSize="10sp"
-        android:textColor="#A6D9E7" />
 </LinearLayout>

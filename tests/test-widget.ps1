@@ -44,8 +44,8 @@ android_custom_package=com.dailybloons.widget
 "@
 [System.IO.File]::WriteAllText("$classes/com/android/tools/test_config.properties", $config)
 $cp = "$classes;build/classes;$lib/*;$android"
-& "$bin/javac.exe" -encoding UTF-8 -classpath $cp -d $classes tests/WidgetCheck.java
+& "$bin/javac.exe" -encoding UTF-8 -classpath $cp -d $classes tests/WidgetCheck.java tests/LessonCheck.java
 if ($LASTEXITCODE) { throw 'Test compilation failed.' }
 $mode = if ($Full) { 'full' } else { 'sample' }
-& "$bin/java.exe" -Xmx1600m "-Dmode=$mode" "-Dmaven.repo.local=$repo" '-Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2' -cp $cp org.junit.runner.JUnitCore com.dailybloons.widget.WidgetCheck
+& "$bin/java.exe" -Xmx1600m "-Dmode=$mode" "-Dmaven.repo.local=$repo" '-Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2' -cp $cp org.junit.runner.JUnitCore com.dailybloons.widget.WidgetCheck com.dailybloons.widget.LessonCheck
 if ($LASTEXITCODE) { throw 'Widget checks failed.' }
