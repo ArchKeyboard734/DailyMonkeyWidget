@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="238" height="50" viewBox="0 0 238 50" role="img" aria-labelledby="title">
+  <title id="title">Download the latest APK</title>
+  <rect width="238" height="50" rx="14" fill="#368466"/>
+  <rect width="238" height="46" rx="14" fill="#83e5af"/>
+  <path d="M27 13v13m-6-6 6 6 6-6m-15 7v5h18v-5" fill="none" stroke="#10151e" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/>
+  <text x="134" y="29" text-anchor="middle" fill="#10151e" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="16">Download APK</text>
+</svg>
