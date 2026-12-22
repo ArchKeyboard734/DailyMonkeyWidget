@@ -38,14 +38,14 @@ Already using 1.8? Install the new APK over it to keep your widget in place.
 **Bloon Buster** takes a Mortar from **2 → 3 damage**. That extra point lets one blast pop a full Green Bloon. **Spike-o-pult** trades speed for power. It hits harder and pierces more Bloons, but takes longer between shots.
 
 <p align="center">
-  <a href="docs/lesson.png"><img src="docs/lesson.png" width="41%" alt="Bloon Buster gains 50% damage. The lesson suggests pairing it with Artillery Battery."></a>
+  <a href="docs/lesson.png"><img src="docs/lesson.png" align="top" width="41%" alt="Bloon Buster gains 50% damage. The lesson suggests pairing it with Artillery Battery."></a>
   &nbsp;&nbsp;
-  <a href="docs/trade-offs.png"><img src="docs/trade-offs.png" width="41%" alt="Spike-o-pult gains damage and pierce in green. Its longer shot interval appears in orange."></a>
+  <a href="docs/trade-offs.png"><img src="docs/trade-offs.png" align="top" width="41%" alt="Spike-o-pult gains damage and pierce in green. Its longer shot interval appears in orange."></a>
 </p>
 
 | In the lesson | What to look for |
 | --- | --- |
-| 🟢 **Improvement** | More damage, higher income or a shorter reload. A percentage shows the relative change when it fits cleanly. |
+| 🟢 **Improvement** | More damage, higher income or a shorter reload. A percentage shows the relative change when it’s a whole number and there’s room. |
 | 🟠 **Tradeoff** | A slower attack or losing the ability to pop Purple Bloons. |
 | 🔵 **Behavior change** | A different attack, targeting rule or way to collect income. |
 | **How to use it** | A placement, timing or pairing tip. A suggested crosspath can describe a later build. |
@@ -53,7 +53,12 @@ Already using 1.8? Install the new APK over it to keep your widget in place.
 
 ### Compare the full cost
 
-A **0-2-0 Farm** and a **2-0-0 Farm** both cost **$2,350** to build on Medium. One pays **$100** per round and the other pays **$160** without Monkey Knowledge. The price of the final upgrade alone doesn’t tell you that.
+Both Farms cost **$2,350** to build on Medium. If you collect every bunch without Monkey Knowledge, **2-0-0** earns **$60 more per round**.
+
+| Banana Farm | Final upgrade | Full build | Cash per round |
+| --- | ---: | ---: | ---: |
+| 0-2-0 · Valuable Bananas | $800 | $2,350 | $100 |
+| 2-0-0 · Greater Production | $600 | $2,350 | **$160** |
 
 Tap the price row for the [step-by-step cost breakdown](docs/costs.png). Totals include the base tower and every upgrade on the selected path. A **+** flags variable costs, merges or sacrifices.
 
